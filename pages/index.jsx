@@ -607,8 +607,25 @@ export default function Home() {
               userNotifications={userNotifications}
               userLoading={userLoading}
               notificationsLoading={notificationsLoading}
+              onRefreshPickups={fetchUserPickups}
+              onClearNotifications={async () => {
+                try {
+                  const res = await fetch("/api/user-notifications", {
+                    method: "DELETE",
+                    headers: {
+                      "Content-Type": "application/json",
+                      ...getAuthHeaders(),
+                    },
+                  });
+                  if (res.ok) {
+                    await fetchUserNotifications();
+                  }
+                } catch (err) {
+                  console.error(err);
+                }
+              }}
             />
-            {userInfo?.isAdmin && <Dashboard darkMode={darkMode} />}
+            {userInfo?.isAdmin && <Dashboard darkMode={darkMode} onActionComplete={fetchUserPickups} />}
           </>
         ) : (
           <div className={`text-center py-20 ${darkMode ? "bg-slate-950 text-gray-300" : "text-gray-500"}`}>

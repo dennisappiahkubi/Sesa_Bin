@@ -1,5 +1,7 @@
 "use client";
 
+import { useState, useEffect } from "react";
+
 export default function UserDashboard({
   darkMode,
   userInfo,
@@ -7,7 +9,38 @@ export default function UserDashboard({
   userNotifications,
   userLoading,
   notificationsLoading,
+  onRefreshPickups,
+  onClearNotifications,
 }) {
+  const [refreshing, setRefreshing] = useState(false);
+  const [clearing, setClearing] = useState(false);
+
+  // Auto-refresh pickups every 10 seconds to catch admin updates
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (onRefreshPickups && !refreshing && !clearing) {
+        onRefreshPickups();
+      }
+    }, 10000); // 10 seconds
+
+    return () => clearInterval(interval);
+  }, [onRefreshPickups, refreshing, clearing]);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    if (onRefreshPickups) {
+      await onRefreshPickups();
+    }
+    setRefreshing(false);
+  };
+
+  const handleClearNotifications = async () => {
+    setClearing(true);
+    if (onClearNotifications) {
+      await onClearNotifications();
+    }
+    setClearing(false);
+  };
   const pickups = Array.isArray(userPickups) ? userPickups : [];
   const notifications = Array.isArray(userNotifications) ? userNotifications : [];
 
@@ -94,7 +127,24 @@ export default function UserDashboard({
 
             <div className="grid lg:grid-cols-2 gap-8 mb-10">
               <div className={`rounded-3xl p-6 ${darkMode ? "bg-slate-900 border border-slate-700" : "bg-white shadow"}`}>
-                <h3 className="text-2xl font-bold mb-4">Recent Notifications</h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-2xl font-bold">Recent Notifications</h3>
+                  {notifications.length > 0 && (
+                    <button
+                      onClick={handleClearNotifications}
+                      disabled={clearing}
+                      className={`px-3 py-1 rounded-full text-sm font-semibold transition ${
+                        clearing
+                          ? "bg-gray-400 cursor-not-allowed"
+                          : darkMode
+                          ? "bg-red-700 hover:bg-red-600 text-white"
+                          : "bg-red-600 hover:bg-red-700 text-white"
+                      }`}
+                    >
+                      {clearing ? "Clearing..." : "Clear All"}
+                    </button>
+                  )}
+                </div>
                 {notificationsLoading ? (
                   <p className="text-gray-500">Loading notifications...</p>
                 ) : notifications.length === 0 ? (
@@ -125,7 +175,22 @@ export default function UserDashboard({
               </div>
 
               <div className={`rounded-3xl p-6 ${darkMode ? "bg-slate-900 border border-slate-700" : "bg-white shadow"}`}>
-                <h3 className="text-2xl font-bold mb-4">Your Pickups</h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-2xl font-bold">Your Pickups</h3>
+                  <button
+                    onClick={handleRefresh}
+                    disabled={refreshing || userLoading}
+                    className={`px-3 py-1 rounded-full text-sm font-semibold transition ${
+                      refreshing || userLoading
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : darkMode
+                        ? "bg-green-700 hover:bg-green-600 text-white"
+                        : "bg-green-600 hover:bg-green-700 text-white"
+                    }`}
+                  >
+                    {refreshing ? "Refreshing..." : "Refresh"}
+                  </button>
+                </div>
                 {pickups.length === 0 ? (
                   <p className="text-gray-500">You have not scheduled any pickups yet.</p>
                 ) : (

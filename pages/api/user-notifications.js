@@ -58,6 +58,19 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    if (req.method === "DELETE") {
+      // Clear all notifications for the user
+      const result = await pool.query(
+        `DELETE FROM user_notifications WHERE user_id = $1 RETURNING *`,
+        [user.id]
+      );
+
+      return res.status(200).json({
+        success: true,
+        deletedCount: result.rowCount,
+      });
+    }
+
     return res.status(405).json({ error: "Method not allowed" });
   } catch (err) {
     console.error(err);

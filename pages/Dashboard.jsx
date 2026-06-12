@@ -14,7 +14,7 @@ import {
   Legend,
 } from "recharts";
 
-export default function Dashboard({ darkMode }) {
+export default function Dashboard({ darkMode, onActionComplete }) {
   const [pickups, setPickups] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -107,6 +107,11 @@ export default function Dashboard({ darkMode }) {
 
       fetchPickups();
       fetchNotifications();
+      
+      // Notify parent to refresh user data
+      if (onActionComplete) {
+        onActionComplete();
+      }
     } catch (err) {
       console.error(err);
       setActionError(err.message || "Pickup update failed.");
