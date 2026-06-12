@@ -51,12 +51,7 @@ export default function UserDashboard({
           <p className="text-center text-green-500 mb-10">Loading your dashboard...</p>
         ) : (
           <>
-            <div className="grid md:grid-cols-5 gap-6 mb-10">
-              <DashboardCard
-                title="Your Pickups"
-                value={pickups.length}
-                darkMode={darkMode}
-              />
+            <div className="grid md:grid-cols-3 gap-6 mb-10">
               <DashboardCard
                 title="Pending"
                 value={statusCounts.Pending}
@@ -68,8 +63,26 @@ export default function UserDashboard({
                 darkMode={darkMode}
               />
               <DashboardCard
+                title="Assigned"
+                value={statusCounts.Assigned}
+                darkMode={darkMode}
+              />
+              <DashboardCard
+                title="On the Way"
+                value={statusCounts["On the Way"]}
+                darkMode={darkMode}
+              />
+              <DashboardCard
                 title="Completed"
                 value={statusCounts.Completed}
+                darkMode={darkMode}
+              />
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6 mb-10">
+              <DashboardCard
+                title="Your Pickups"
+                value={pickups.length}
                 darkMode={darkMode}
               />
               <DashboardCard
