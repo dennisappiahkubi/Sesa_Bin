@@ -336,6 +336,14 @@ export default function Home() {
     fetchUserInfo();
     fetchUserPickups();
     fetchUserNotifications();
+
+    // Poll for updates every 3 seconds for real-time dashboard updates
+    const pollInterval = setInterval(() => {
+      fetchUserPickups();
+      fetchUserNotifications();
+    }, 3000);
+
+    return () => clearInterval(pollInterval);
   }, [token]);
 
   const handleSchedule = async (e) => {
