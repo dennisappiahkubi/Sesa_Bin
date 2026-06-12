@@ -71,6 +71,18 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    if (req.method === "DELETE") {
+      // Clear all notifications for the admin
+      const result = await pool.query(
+        `DELETE FROM admin_notifications RETURNING *`
+      );
+
+      return res.status(200).json({
+        success: true,
+        deletedCount: result.rowCount,
+      });
+    }
+
     return res.status(405).json({ error: "Method not allowed" });
   } catch (err) {
     console.error(err);

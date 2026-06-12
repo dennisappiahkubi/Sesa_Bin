@@ -19,6 +19,7 @@ export default function Dashboard({ darkMode, onActionComplete }) {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notificationsLoading, setNotificationsLoading] = useState(true);
+  const [clearing, setClearing] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [selectedPickup, setSelectedPickup] = useState(null);
   const [collectorName, setCollectorName] = useState("");
@@ -157,6 +158,36 @@ export default function Dashboard({ darkMode, onActionComplete }) {
   const startPickup = (id) => updatePickupStatus(id, { status: "On the Way" });
 
   const completePickup = (id) => updatePickupStatus(id, { status: "Completed" });
+
+  const handleClearNotifications = async () => {
+    setClearing(true);
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      if (!token) {
+        throw new Error("Admin token is missing. Please login again.");
+      }
+
+      const res = await fetch("/api/admin-notifications", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || "Failed to clear notifications.");
+      }
+
+      await fetchNotifications();
+    } catch (err) {
+      console.error(err);
+      setActionError(err.message || "Clear notifications failed.");
+    } finally {
+      setClearing(false);
+    }
+  };
 
   // STATS FROM DATABASE
   const normalize = (val) => (val || "").toLowerCase().trim();
@@ -463,11 +494,28 @@ const stats = {
         <div className={`mt-12 p-6 rounded-3xl ${darkMode ? "bg-white/5" : "bg-white"}`}>
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-2xl font-bold">Admin Notifications</h3>
-            {!notificationsLoading && (
-              <span className="text-sm text-gray-500">
-                {notifications.filter((n) => !n.is_read).length} unread
-              </span>
-            )}
+            <div className="flex items-center gap-3">
+              {!notificationsLoading && (
+                <span className="text-sm text-gray-500">
+                  {notifications.filter((n) => !n.is_read).length} unread
+                </span>
+              )}
+              {notifications.length > 0 && (
+                <button
+                  onClick={handleClearNotifications}
+                  disabled={clearing}
+                  className={`px-3 py-1 rounded-full text-sm font-semibold transition ${
+                    clearing
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : darkMode
+                      ? "bg-red-700 hover:bg-red-600 text-white"
+                      : "bg-red-600 hover:bg-red-700 text-white"
+                  }`}
+                >
+                  {clearing ? "Clearing..." : "Clear All"}
+                </button>
+              )}
+            </div>
           </div>
 
           {notificationsLoading ? (
